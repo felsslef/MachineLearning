@@ -1,0 +1,7 @@
+cat << 'EOF' > .gitignore
+dist/
+build/
+*.spec
+__pycache__/
+usuarios.json
+EOF

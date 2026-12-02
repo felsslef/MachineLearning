@@ -9,41 +9,294 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="styles.css">
+  <style>
+    .dual-range { position: relative; height: 22px; display: flex; align-items: center; }
+    .dual-range-track { position: absolute; width: 100%; height: 6px; background: #1e293b; border-radius: 999px; }
+    .dual-range-fill { position: absolute; height: 6px; background: #22d3ee; border-radius: 999px; }
+    .dual-range input[type="range"] {
+      position: absolute; width: 100%; pointer-events: none; -webkit-appearance: none; background: transparent; margin: 0;
+    }
+    .dual-range input[type="range"]::-webkit-slider-thumb {
+      pointer-events: auto; -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%;
+      background: #22d3ee; border: 2px solid #0b1329; cursor: pointer;
+    }
+    .dual-range input[type="range"]::-moz-range-thumb {
+      pointer-events: auto; height: 16px; width: 16px; border-radius: 50%;
+      background: #22d3ee; border: 2px solid #0b1329; cursor: pointer;
+    }
+    .dual-range.disabled { opacity: 0.4; pointer-events: none; }
+  </style>
 </head>
 <body class="min-h-screen text-slate-100 antialiased">
+
+  <!-- TELA DE LOGIN / CADASTRO DE PESQUISADOR -->
+  <div id="auth-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 backdrop-blur-md p-4">
+    <div class="panel w-full max-w-md space-y-6 border border-slate-800 shadow-2xl">
+      <div class="text-center space-y-2">
+        <span class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-cyan-500 text-2xl text-slate-950">
+          <i class="fa-solid fa-feather-pointed"></i>
+        </span>
+        <h1 class="text-2xl font-extrabold text-white">Estação Palmer</h1>
+        <p class="text-xs text-slate-400">Identificação de Pesquisador • Acesso Local Offline</p>
+      </div>
+
+      <div class="grid grid-cols-2 rounded-xl bg-slate-900 p-1 text-xs font-semibold">
+        <button type="button" id="tab-login" class="rounded-lg bg-cyan-400 py-2 text-slate-950 transition">Entrar</button>
+        <button type="button" id="tab-register" class="rounded-lg py-2 text-slate-400 hover:text-white transition">Criar Conta</button>
+      </div>
+
+      <form id="form-login" class="space-y-4">
+        <label class="field-label">ID do Pesquisador (Usuário)
+          <input type="text" name="usuario" required placeholder="Ex.: felipe.rossi">
+        </label>
+        <label class="field-label">Senha
+          <input type="password" name="senha" required placeholder="••••••">
+        </label>
+        <button type="submit" class="primary-button w-full">
+          <i class="fa-solid fa-right-to-bracket mr-2"></i>Acessar Explorador
+        </button>
+      </form>
+
+      <form id="form-register" class="hidden space-y-4">
+        <label class="field-label">Nome Completo do Pesquisador
+          <input type="text" name="nome" required placeholder="Ex.: Dr. Felipe Rossi">
+        </label>
+        <label class="field-label">ID de Acesso (Usuário)
+          <input type="text" name="usuario" required placeholder="Ex.: felipe.rossi">
+        </label>
+        <label class="field-label">Criar Senha (mín. 4 caracteres)
+          <input type="password" name="senha" minlength="4" required placeholder="••••••">
+        </label>
+        <button type="submit" class="primary-button w-full">
+          <i class="fa-solid fa-user-plus mr-2"></i>Registrar e Entrar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CABEÇALHO PRINCIPAL -->
   <header class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
-      <a class="flex items-center gap-3" href="#inicio"><span class="grid h-11 w-11 place-items-center rounded-2xl bg-cyan-500 text-xl text-slate-950"><i class="fa-solid fa-feather-pointed"></i></span><span><b class="block">Palmer Penguins</b><small class="text-slate-400">Explorador do arquipélago</small></span></a>
-      <nav class="hidden gap-5 text-sm text-slate-300 sm:flex"><a href="#dataset-resumo">Dataset</a><a href="#simulador">Comparar</a><a href="#dados">Catálogo</a><a href="#sobre">Espécies</a></nav>
+      <a class="flex items-center gap-3" href="#inicio">
+        <span class="grid h-11 w-11 place-items-center rounded-2xl bg-cyan-500 text-xl text-slate-950"><i class="fa-solid fa-feather-pointed"></i></span>
+        <span><b class="block">Palmer Penguins</b><small class="text-slate-400">Arquipélago Palmer, Antártida — Niching de espécies em tempo real</small></span>
+      </a>
+
+      <div class="flex items-center gap-6">
+        <nav class="hidden gap-5 text-sm text-slate-300 md:flex">
+          <a href="#explorador">Explorador</a>
+          <a href="#dados">Catálogo</a>
+          <a href="#sobre">Espécies</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <span id="logged-researcher" class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-xs text-cyan-300">
+            <i class="fa-solid fa-user-check"></i> <span id="researcher-name-badge">—</span>
+          </span>
+          <button type="button" id="btn-logout" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-rose-400/50 hover:text-rose-300 transition">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i> Sair
+          </button>
+        </div>
+      </div>
     </div>
   </header>
-  <main id="inicio" class="mx-auto max-w-7xl space-y-8 px-5 py-10">
-    <section class="hero rounded-3xl p-7 sm:p-10"><div class="max-w-3xl"><span class="eyebrow">Ferramenta de apoio à catalogação • Antártida</span><h1 class="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">Registre observações.<br><span class="text-cyan-300 do-not-break">Investigue cada espécie.</span></h1><p class="mt-5 max-w-2xl leading-7 text-slate-300">Compare medidas com as três espécies do dataset Palmer Penguins e mantenha um catálogo de campo. Se um espécime não combinar com os perfis conhecidos, o sistema avisa em vez de forçar uma identificação.</p><a href="#simulador" class="mt-6 inline-flex rounded-xl bg-cyan-400 px-5 py-3 font-bold text-slate-950">Analisar medidas <i class="fa-solid fa-arrow-down ml-2"></i></a></div></section>
-    <section id="dataset-resumo" class="panel"><div class="flex flex-wrap items-end justify-between gap-4"><div><span class="eyebrow">Dataset carregado</span><h2 class="section-title">Quem aparece no Palmer Penguins?</h2><p class="muted">Contagem das linhas lidas de <code>penguins_lter.csv</code>.</p></div><div class="text-right"><strong id="dataset-total" class="text-3xl font-extrabold text-cyan-300">—</strong><div class="text-xs text-slate-400">observações</div></div></div><div id="dataset-counts" class="mt-6 grid gap-4 sm:grid-cols-3"></div><p id="dataset-status" class="mt-5 text-xs text-slate-500">Carregando o arquivo do dataset…</p></section>
-    <section id="simulador" class="grid gap-6 lg:grid-cols-2">
-      <div class="panel space-y-6"><div><span class="eyebrow">Apoio à identificação</span><h2 class="section-title">Compare as medidas</h2><p class="muted">Ajuste as quatro medidas para contar quais registros reais do dataset ficam próximos. Um pinguim combina quando todas as medidas estão dentro de: bico ±2 mm, profundidade ±1 mm, nadadeira ±10 mm e massa ±750 g.</p></div>
-        <label class="field-label">Comprimento do bico <output id="bill-length-value">46.5 mm</output><input id="bill-length" type="range" min="30" max="60" step="0.1" value="46.5"></label>
-        <label class="field-label">Profundidade do bico <output id="bill-depth-value">17.5 mm</output><input id="bill-depth" type="range" min="13" max="22" step="0.1" value="17.5"></label>
-        <label class="field-label">Comprimento da nadadeira <output id="flipper-value">200 mm</output><input id="flipper" type="range" min="170" max="235" step="1" value="200"></label>
-        <label class="field-label">Massa corporal <output id="mass-value">4200 g</output><input id="mass" type="range" min="2700" max="6300" step="50" value="4200"></label>
-        <div class="flex flex-wrap gap-2"><button class="preset" data-preset="Adelie">Exemplo Adelie</button><button class="preset" data-preset="Chinstrap">Exemplo Chinstrap</button><button class="preset" data-preset="Gentoo">Exemplo Gentoo</button></div>
+
+  <main id="inicio" class="mx-auto max-w-7xl space-y-8 px-5 py-8">
+    <!-- EXPLORADOR EM TEMPO REAL -->
+    <section id="explorador" class="grid gap-6 lg:grid-cols-12 items-start">
+      
+      <!-- COLUNA ESQUERDA: FILTROS -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="panel space-y-3">
+          <span class="eyebrow"><i class="fa-solid fa-location-dot mr-1.5"></i> Ilha</span>
+          <div id="filter-island" class="flex flex-wrap gap-2">
+            <button type="button" data-value="ALL" class="filter-pill rounded-full bg-cyan-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 transition">Todas</button>
+            <button type="button" data-value="Biscoe" class="filter-pill rounded-full border border-slate-700 bg-slate-900/70 px-3.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 transition">Biscoe</button>
+            <button type="button" data-value="Dream" class="filter-pill rounded-full border border-slate-700 bg-slate-900/70 px-3.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 transition">Dream</button>
+            <button type="button" data-value="Torgersen" class="filter-pill rounded-full border border-slate-700 bg-slate-900/70 px-3.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 transition">Torgersen</button>
+          </div>
+        </div>
+
+        <div class="panel space-y-3">
+          <span class="eyebrow"><i class="fa-solid fa-venus-mars mr-1.5"></i> Sexo</span>
+          <div id="filter-sex" class="flex flex-wrap gap-2">
+            <button type="button" data-value="ALL" class="filter-pill rounded-full bg-cyan-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 transition">Todos</button>
+            <button type="button" data-value="MALE" class="filter-pill rounded-full border border-slate-700 bg-slate-900/70 px-3.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 transition"><i class="fa-solid fa-mars mr-1"></i> Macho</button>
+            <button type="button" data-value="FEMALE" class="filter-pill rounded-full border border-slate-700 bg-slate-900/70 px-3.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 transition"><i class="fa-solid fa-venus mr-1"></i> Fêmea</button>
+          </div>
+        </div>
+
+        <div class="panel space-y-5">
+          <span class="eyebrow"><i class="fa-solid fa-ruler-combined mr-1.5"></i> Medições Biométricas</span>
+
+          <div class="space-y-1.5">
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-200 cursor-pointer">
+              <input type="checkbox" id="chk-billLength" class="accent-cyan-400 h-4 w-4 rounded">
+              <span>Comprimento do bico (mm)</span>
+            </label>
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="text-slate-400">bill_length_mm</span>
+              <span id="lbl-billLength" class="rounded bg-slate-900 px-2 py-0.5 text-cyan-300 border border-slate-800">—</span>
+            </div>
+            <div id="wrap-billLength" class="dual-range disabled">
+              <div class="dual-range-track"></div>
+              <div id="fill-billLength" class="dual-range-fill"></div>
+              <input type="range" id="min-billLength" min="30" max="65" step="0.1" value="30">
+              <input type="range" id="max-billLength" min="30" max="65" step="0.1" value="65">
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-200 cursor-pointer">
+              <input type="checkbox" id="chk-billDepth" class="accent-cyan-400 h-4 w-4 rounded">
+              <span>Profundidade do bico (mm)</span>
+            </label>
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="text-slate-400">bill_depth_mm</span>
+              <span id="lbl-billDepth" class="rounded bg-slate-900 px-2 py-0.5 text-cyan-300 border border-slate-800">—</span>
+            </div>
+            <div id="wrap-billDepth" class="dual-range disabled">
+              <div class="dual-range-track"></div>
+              <div id="fill-billDepth" class="dual-range-fill"></div>
+              <input type="range" id="min-billDepth" min="12" max="24" step="0.1" value="12">
+              <input type="range" id="max-billDepth" min="12" max="24" step="0.1" value="24">
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-200 cursor-pointer">
+              <input type="checkbox" id="chk-flipper" class="accent-cyan-400 h-4 w-4 rounded">
+              <span>Comprimento da nadadeira (mm)</span>
+            </label>
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="text-slate-400">flipper_length_mm</span>
+              <span id="lbl-flipper" class="rounded bg-slate-900 px-2 py-0.5 text-cyan-300 border border-slate-800">—</span>
+            </div>
+            <div id="wrap-flipper" class="dual-range disabled">
+              <div class="dual-range-track"></div>
+              <div id="fill-flipper" class="dual-range-fill"></div>
+              <input type="range" id="min-flipper" min="165" max="240" step="1" value="165">
+              <input type="range" id="max-flipper" min="165" max="240" step="1" value="240">
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-200 cursor-pointer">
+              <input type="checkbox" id="chk-mass" class="accent-cyan-400 h-4 w-4 rounded">
+              <span>Massa corporal (g)</span>
+            </label>
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="text-slate-400">body_mass_g</span>
+              <span id="lbl-mass" class="rounded bg-slate-900 px-2 py-0.5 text-cyan-300 border border-slate-800">—</span>
+            </div>
+            <div id="wrap-mass" class="dual-range disabled">
+              <div class="dual-range-track"></div>
+              <div id="fill-mass" class="dual-range-fill"></div>
+              <input type="range" id="min-mass" min="2500" max="6500" step="50" value="2500">
+              <input type="range" id="max-mass" min="2500" max="6500" step="50" value="6500">
+            </div>
+          </div>
+
+          <button type="button" id="btn-reset-filters" class="w-full rounded-xl border border-slate-700 bg-slate-900/80 py-2.5 text-xs font-semibold text-slate-300 hover:border-cyan-400/50 hover:text-cyan-300 transition">
+            <i class="fa-solid fa-rotate-left mr-1.5"></i> Resetar todos os filtros
+          </button>
+        </div>
+      </aside>
+
+      <!-- COLUNA DIREITA: RESUMO + CARDS DAS ESPÉCIES FILTRADAS -->
+      <div class="lg:col-span-8 space-y-6">
+        <div class="panel grid gap-6 sm:grid-cols-12 items-center">
+          <div class="sm:col-span-4 border-b sm:border-b-0 sm:border-r border-slate-800 pb-4 sm:pb-0 sm:pr-4">
+            <strong id="filtered-total" class="block text-4xl font-extrabold text-cyan-300">—</strong>
+            <span class="text-xs text-slate-400">registros encontrados</span>
+            <p id="dataset-status" class="mt-2 text-[11px] text-slate-500">Carregando dataset…</p>
+          </div>
+          <div id="summary-bars" class="sm:col-span-8 space-y-2.5 text-xs"></div>
+        </div>
+
+        <div id="species-results-grid" class="grid gap-5 md:grid-cols-3"></div>
       </div>
-      <div class="panel flex flex-col justify-center text-center"><span id="result-eyebrow" class="eyebrow">Espécie mais compatível</span><div id="prediction" class="my-5 text-4xl font-extrabold">—</div><div id="prediction-warning" class="hidden mb-4 rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-left text-sm leading-6 text-amber-100"></div><figure class="mx-auto w-full max-w-sm overflow-hidden rounded-2xl border border-slate-700 bg-slate-900"><img id="species-photo" class="h-56 w-full object-contain p-3" src="" alt="Foto da espécie mais próxima" loading="lazy"><figcaption id="species-photo-caption" class="px-3 py-2 text-left text-xs text-slate-400"></figcaption></figure><p id="prediction-description" class="muted mt-4">Carregando os dados do dataset.</p><p class="mt-4 text-sm font-semibold text-slate-300">Registros compatíveis: <span id="matching-total" class="text-cyan-300">—</span></p><div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3" id="species-summary"></div><p class="mt-5 text-xs text-slate-500">As porcentagens mostram a parcela de cada espécie entre os registros compatíveis do CSV. Se nenhum registro combinar, todas ficam em 0% e o site informa isso.</p></div>
     </section>
-    <section id="dados" class="panel"><div class="flex flex-wrap items-end justify-between gap-4"><div><span class="eyebrow">Seu catálogo</span><h2 class="section-title">Adicionar um pinguim</h2><p class="muted">Registre uma observação com espécie e medidas. Os dados ficam salvos neste navegador.</p></div><span class="rounded-full bg-slate-800 px-3 py-1.5 text-sm text-slate-300"><span id="penguin-count">0</span> registros</span></div>
+
+    <!-- SEÇÃO CATÁLOGO -->
+    <section id="dados" class="panel">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="eyebrow">Seu catálogo</span>
+          <h2 class="section-title">Adicionar um pinguim</h2>
+          <p class="muted">Registre uma observação no padrão oficial (17 colunas). Os dados são gravados diretamente no <code>penguins_lter.csv</code> e atualizam os filtros acima em tempo real.</p>
+        </div>
+        <span class="rounded-full bg-slate-800 px-3 py-1.5 text-sm text-slate-300"><span id="penguin-count">0</span> registros</span>
+      </div>
+
       <form id="penguin-form" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <label class="field-label">Nome ou identificação<input name="name" required maxlength="60" placeholder="Ex.: Pinguim 01"></label>
-        <label class="field-label">Identificação<select name="species" required><option value="" disabled selected>Selecione uma opção</option><option value="Auto">Sugerir pelas medidas</option><option value="Unidentified">Não identificada</option><option value="Adelie">Adelie</option><option value="Chinstrap">Chinstrap</option><option value="Gentoo">Gentoo</option></select></label>
-        <label class="field-label">Ilha<input name="island" maxlength="40" placeholder="Ex.: Torgersen"></label>
+        <label class="field-label">Nome do estudo (studyName)<input name="studyName" required maxlength="20" value="PAL2627" placeholder="Ex.: PAL0708"></label>
+        <label class="field-label">ID do indivíduo (Individual ID)<input name="name" required maxlength="60" placeholder="Ex.: N1A3 ou Pinguim 01"></label>
+        <label class="field-label">Espécie
+          <select id="form-species-select" name="species" required>
+            <option value="" disabled selected>Selecione uma opção</option>
+            <option value="Auto">Sugerir pelas medidas</option>
+            <option value="Adelie">Adelie</option>
+            <option value="Chinstrap">Chinstrap</option>
+            <option value="Gentoo">Gentoo</option>
+            <option value="NewSpecies">+ Cadastrar nova espécie...</option>
+            <option value="Unidentified">Não identificada</option>
+          </select>
+        </label>
+        <label id="custom-species-wrapper" class="field-label hidden">Nome da nova espécie
+          <input id="custom-species-input" name="customSpecies" maxlength="60" placeholder="Ex.: Pygoscelis nova">
+        </label>
+        <label class="field-label">Ilha<input name="island" required maxlength="40" placeholder="Ex.: Torgersen"></label>
+        <label class="field-label">Sexo
+          <select name="sex">
+            <option value="MALE">Macho (MALE)</option>
+            <option value="FEMALE">Fêmea (FEMALE)</option>
+            <option value="NA">Não informado</option>
+          </select>
+        </label>
         <label class="field-label">Comprimento do bico (mm)<input name="billLength" type="number" min="20" max="80" step="0.1" required placeholder="46.5"></label>
         <label class="field-label">Profundidade do bico (mm)<input name="billDepth" type="number" min="8" max="30" step="0.1" required placeholder="17.5"></label>
         <label class="field-label">Nadadeira (mm)<input name="flipper" type="number" min="130" max="300" step="1" required placeholder="200"></label>
         <label class="field-label">Massa corporal (g)<input name="mass" type="number" min="1000" max="10000" step="10" required placeholder="4200"></label>
-        <div class="flex items-end"><button class="primary-button w-full" type="submit"><i class="fa-solid fa-plus mr-2"></i>Adicionar ao catálogo</button></div>
+        <div class="flex items-end sm:col-span-2 lg:col-span-3">
+          <button class="primary-button w-full sm:w-auto px-6" type="submit"><i class="fa-solid fa-plus mr-2"></i>Adicionar ao catálogo</button>
+        </div>
       </form>
-      <div class="mt-8 overflow-x-auto"><table class="w-full min-w-[700px] text-left text-sm"><thead><tr><th>Identificação</th><th>Espécie</th><th>Ilha</th><th>Bico (C × P)</th><th>Nadadeira</th><th>Massa</th><th></th></tr></thead><tbody id="penguin-list"></tbody></table><p id="empty-state" class="py-8 text-center text-sm text-slate-500">Ainda não há pinguins cadastrados. Use o formulário para adicionar o primeiro.</p></div>
+
+      <div class="mt-8 overflow-x-auto">
+        <table class="w-full min-w-[700px] text-left text-sm">
+          <thead>
+            <tr>
+              <th>Identificação</th>
+              <th>Espécie</th>
+              <th>Ilha</th>
+              <th>Sexo</th>
+              <th>Bico (C × P)</th>
+              <th>Nadadeira</th>
+              <th>Massa</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="penguin-list"></tbody>
+        </table>
+        <p id="empty-state" class="py-8 text-center text-sm text-slate-500">Ainda não há pinguins cadastrados. Use o formulário para adicionar o primeiro.</p>
+      </div>
     </section>
-    <section id="sobre"><div class="mb-5"><span class="eyebrow">Guia rápido</span><h2 class="section-title">As espécies do dataset</h2><p class="muted">O conjunto Palmer Penguins cobre estas três espécies. As medidas abaixo são médias aproximadas das amostras com dados completos.</p></div><div class="grid gap-6 md:grid-cols-3"><article class="species-card border-orange-400/40"><span class="species-dot bg-orange-400"></span><h3>Adelie <em class="text-sm font-normal text-slate-400">(Pygoscelis adeliae)</em></h3><p>Marca visual: cabeça preta, barriga branca e anel branco ao redor do olho. No dataset, tende a ter bico mais curto e nadadeira menor.</p><p><b class="text-slate-300">Médias:</b> bico 38,8 × 18,4 mm · nadadeira 190 mm · massa 3.701 g.</p><p><b class="text-slate-300">Ilhas no dataset:</b> Biscoe, Dream e Torgersen.</p></article><article class="species-card border-purple-400/40"><span class="species-dot bg-purple-400"></span><h3>Chinstrap <em class="text-sm font-normal text-slate-400">(Pygoscelis antarcticus)</em></h3><p>Marca visual: faixa preta estreita sob o queixo, como uma tira de capacete. Bico mais comprido e massa próxima à Adelie.</p><p><b class="text-slate-300">Médias:</b> bico 48,8 × 18,4 mm · nadadeira 196 mm · massa 3.733 g.</p><p><b class="text-slate-300">Ilha no dataset:</b> Dream.</p></article><article class="species-card border-teal-400/40"><span class="species-dot bg-teal-400"></span><h3>Gentoo <em class="text-sm font-normal text-slate-400">(Pygoscelis papua)</em></h3><p>Marca visual: faixa branca acima dos olhos e bico alaranjado. No dataset, costuma se destacar pela nadadeira longa e maior massa.</p><p><b class="text-slate-300">Médias:</b> bico 47,5 × 15,0 mm · nadadeira 217 mm · massa 5.076 g.</p><p><b class="text-slate-300">Ilha no dataset:</b> Biscoe.</p></article></div></section>
+
+    <!-- GUIA RÁPIDO DAS ESPÉCIES -->
+    <section id="sobre">
+      <div class="mb-5">
+        <span class="eyebrow">Guia rápido</span>
+        <h2 class="section-title">As espécies do dataset</h2>
+        <p class="muted">O conjunto Palmer Penguins cobre estas três espécies. As medidas abaixo são médias aproximadas das amostras com dados completos.</p>
+      </div>
+      <div class="grid gap-6 md:grid-cols-3">
+        <article class="species-card border-orange-400/40"><span class="species-dot bg-orange-400"></span><h3>Adelie <em class="text-sm font-normal text-slate-400">(Pygoscelis adeliae)</em></h3><p>Marca visual: cabeça preta, barriga branca e anel branco ao redor do olho. No dataset, tende a ter bico mais curto e nadadeira menor.</p><p><b class="text-slate-300">Médias:</b> bico 38,8 × 18,4 mm · nadadeira 190 mm · massa 3.701 g.</p><p><b class="text-slate-300">Ilhas no dataset:</b> Biscoe, Dream e Torgersen.</p></article>
+        <article class="species-card border-purple-400/40"><span class="species-dot bg-purple-400"></span><h3>Chinstrap <em class="text-sm font-normal text-slate-400">(Pygoscelis antarcticus)</em></h3><p>Marca visual: faixa preta estreita sob o queixo, como uma tira de capacete. Bico mais comprido e massa próxima à Adelie.</p><p><b class="text-slate-300">Médias:</b> bico 48,8 × 18,4 mm · nadadeira 196 mm · massa 3.733 g.</p><p><b class="text-slate-300">Ilha no dataset:</b> Dream.</p></article>
+        <article class="species-card border-teal-400/40"><span class="species-dot bg-teal-400"></span><h3>Gentoo <em class="text-sm font-normal text-slate-400">(Pygoscelis papua)</em></h3><p>Marca visual: faixa branca acima dos olhos e bico alaranjado. No dataset, costuma se destacar pela nadadeira longa e maior massa.</p><p><b class="text-slate-300">Médias:</b> bico 47,5 × 15,0 mm · nadadeira 217 mm · massa 5.076 g.</p><p><b class="text-slate-300">Ilha no dataset:</b> Biscoe.</p></article>
+      </div>
+    </section>
+
     <p class="text-center text-xs text-slate-500">Dataset Palmer Penguins • Allison Horst, Alison Hill e Kristen Gorman • <a class="text-cyan-300 underline" href="https://github.com/allisonhorst/palmerpenguins" target="_blank" rel="noreferrer">Fonte e documentação</a></p>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
